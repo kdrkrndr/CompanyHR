@@ -1,0 +1,48 @@
+Group A | Windows PowerShell | .NET 10 SDK and local SQL Server
+Open the folder containing CompanyHR.slnx. Use the same terminal throughout.
+If your group already has the starter solution, use its group-a-dbfirst branch instead.
+Copy only the DbSetup Program.cs into that project after checking for existing work.
+
+A1 - Choose the same server name you use in SSMS. For SQL Express use .\SQLEXPRESS instead of .
+$env:COMPANYDB_CONNECTION = 'Server=.;Database=CompanyDb;Trusted_Connection=True;TrustServerCertificate=True'
+dotnet run --project CompanyHR.DbSetup
+
+Expect 4 departments and 6 employees. Existing tables stop setup. Verify in SSMS before continuing.
+
+USE CompanyDb;
+SELECT d.LongName, COUNT(e.Id) AS Employees
+FROM Departments d LEFT JOIN Employees e ON d.Id = e.DepartmentId
+GROUP BY d.Id, d.LongName ORDER BY d.Id;
+
+Expect Human Resources 2, Finance 1, Technology 3, Marketing 0.
+
+A2 - Only after A1 is verified, run in PowerShell
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+$env:DOTNET_ENVIRONMENT = 'Development'
+dotnet user-secrets set "ConnectionStrings:CompanyDb" $env:COMPANYDB_CONNECTION --project CompanyHR.Api
+dotnet ef --version
+
+If missing, run dotnet tool install --global dotnet-ef --version "10.*"
+Use EF 10.x. Run the next command as one line.
+
+dotnet ef dbcontext scaffold "Name=ConnectionStrings:CompanyDb" Microsoft.EntityFrameworkCore.SqlServer --project CompanyHR.Data --startup-project CompanyHR.Api --context CompanyDbContext --context-dir . --context-namespace CompanyHR.Data --output-dir Entities --namespace CompanyHR.Data.Entities --data-annotations --no-onconfiguring
+
+Check CompanyHR.Data for CompanyDbContext.cs and Entities/Employee.cs and Entities/Department.cs.
+Only after scaffolding succeeds, add these two lines at the top of CompanyHR.Api/Program.cs
+
+using CompanyHR.Data;
+using Microsoft.EntityFrameworkCore;
+
+Insert this block just BEFORE var app = builder.Build();
+
+builder.Services.AddDbContext<CompanyDbContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("CompanyDb"));
+    if (builder.Environment.IsDevelopment())
+        options.LogTo(Console.WriteLine, LogLevel.Information);
+});
+
+Then run in PowerShell
+dotnet build
+
+Stop here for A1-A2. A3, A4 and the Git merge remain.

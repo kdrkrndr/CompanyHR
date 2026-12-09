@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="CompanyHR.Data/CompanyHR.Data.csproj" />
+  <Project Path="CompanyHR.Api/CompanyHR.Api.csproj" />
+  <Project Path="CompanyHR.DbSetup/CompanyHR.DbSetup.csproj" />
+  <Project Path="CompanyHR.ApiClient/CompanyHR.ApiClient.csproj" />
+</Solution>

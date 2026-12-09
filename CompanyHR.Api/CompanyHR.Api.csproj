@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>CompanyHR-A-Lab-2026</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.*" PrivateAssets="all" />
+    <ProjectReference Include="../CompanyHR.Data/CompanyHR.Data.csproj" />
+  </ItemGroup>
+</Project>
